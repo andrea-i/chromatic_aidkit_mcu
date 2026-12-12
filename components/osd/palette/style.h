@@ -19,6 +19,7 @@ typedef enum StyleID {
     kPalette_Negative,
     kPalette_DMG1,
     kPalette_DMG2,
+    kPalette_Custom,    // User-defined, edited in the custom palette tab
 
     kNumPalettes,
 } StyleID_t;

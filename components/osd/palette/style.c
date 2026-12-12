@@ -1,5 +1,6 @@
 #include "style.h"
 #include "palette.h"
+#include "custom_palette.h"
 
 #include "esp_log.h"
 #include "osd_shared.h"
@@ -54,7 +55,8 @@ static const uint32_t PaletteStyleColors[kNumPalettes] = {
     [kPalette_Yellow]    = 0xFBE894,
     [kPalette_Negative]  = 0xFFFFFF,
     [kPalette_DMG1]      = 0xB8C1A0,
-    [kPalette_DMG2]      = 0x998E30
+    [kPalette_DMG2]      = 0x998E30,
+    [kPalette_Custom]    = 0x000000,  // Unused: drawn from the live custom shades
 };
 
 typedef struct PaletteCtl {
@@ -260,6 +262,12 @@ bool Style_IsGBCMode(void)
 void Style_SetHKPalette(const uint64_t bootPalette)
 {
     for (StyleID_t i = 0; i < kNumPalettes; i++) {
+        // The boot ROM hotkeys can only select built-in palettes
+        if (i == kPalette_Custom)
+        {
+            continue;
+        }
+
         // Get BG and OBJ1 palettes for this style
         const uint64_t bgPalette = Pal_GetColor(i, kPalette_Bg);
         const uint64_t obj1Palette = Pal_GetColor(i, kPalette_Obj1);
@@ -347,7 +355,9 @@ static void StyleOnEventDrawCb(lv_event_t * e)
         {
             lv_draw_rect_dsc_t rect_dsc;
             lv_draw_rect_dsc_init(&rect_dsc);
-            rect_dsc.bg_color = lv_color_hex(PaletteStyleColors[ID]);
+            rect_dsc.bg_color = (ID == kPalette_Custom) ?
+                lv_color_hex(CustomPal_ToRGB888(CustomPal_GetShade(1))) :
+                lv_color_hex(PaletteStyleColors[ID]);
 
             // Color preview
             lv_area_t sw_area;

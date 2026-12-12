@@ -1,5 +1,6 @@
 #include "palette.h"
 #include "style.h"
+#include "custom_palette.h"
 
 #include <stdint.h>
 
@@ -90,6 +91,13 @@ uint64_t Pal_GetColor(StyleID_t eID, PaletteType_t ePalT)
     if ((unsigned)eID >= kNumPalettes)
     {
         return BasePalettes[kPal_Default];
+    }
+
+    // Custom palette: the same 4 shades for BG, OBJ0 and OBJ1
+    if (eID == kPalette_Custom)
+    {
+        return PALETTE(CustomPal_GetShade(3), CustomPal_GetShade(2),
+                       CustomPal_GetShade(1), CustomPal_GetShade(0));
     }
 
     uint8_t paletteIndex;

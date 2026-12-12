@@ -19,6 +19,7 @@
 #include "brightness.h"
 #include "color_correct_lcd.h"
 #include "color_correct_usb.h"
+#include "custom_palette.h"
 #include "dpad_ctl.h"
 #include "fpga_rx.h"
 #include "fpga_tx.h"
@@ -183,6 +184,10 @@ static void persist_storage_init(void)
         [kSettingKey_PaletteStyleID]   = Style_ApplySetting,
         [kSettingKey_GBCColorTemp]     = GBCColorTemp_ApplySetting,
         [kSettingKey_ForceDMG]         = ForceDMG_ApplySetting,
+        [kSettingKey_CustomPal0]       = CustomPal_ApplyShade0,
+        [kSettingKey_CustomPal1]       = CustomPal_ApplyShade1,
+        [kSettingKey_CustomPal2]       = CustomPal_ApplyShade2,
+        [kSettingKey_CustomPal3]       = CustomPal_ApplyShade3,
     };
 
     OSD_Result_t eResult;

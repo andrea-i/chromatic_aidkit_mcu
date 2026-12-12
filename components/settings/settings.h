@@ -15,6 +15,10 @@ typedef enum SettingKey {
     kSettingKey_PaletteStyleID,
     kSettingKey_GBCColorTemp,
     kSettingKey_ForceDMG,
+    kSettingKey_CustomPal0,     // Custom DMG palette, shade 0 (lightest), RGB555
+    kSettingKey_CustomPal1,
+    kSettingKey_CustomPal2,
+    kSettingKey_CustomPal3,     // shade 3 (darkest)
     kNumSettingKeys,
 
     kSettingKey_FirstKey = kSettingKey_FrameBlend,

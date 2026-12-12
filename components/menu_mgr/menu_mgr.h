@@ -12,6 +12,7 @@ typedef enum TabID {
     kTabID_Display,
     kTabID_Controls,
     kTabID_Palette,
+    kTabID_CustomPalette,   // DMG only, shown right after the Palette tab
     kTabID_ColorTemp,
     kTabID_System,
     kNumTabIDs,

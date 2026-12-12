@@ -6,6 +6,7 @@ idf_component_register(SRCS
                         "palette/palette.c"
                         "palette/gbc_color_temp.c"
                         "palette/style.c"
+                        "palette/custom_palette.c"
                         "display/frameblend.c"
                         "display/color_correct_lcd.c"
                         "display/color_correct_usb.c"

@@ -12,6 +12,7 @@
 #include "controls/hotkeys.h"
 #include "palette/gbc_color_temp.h"
 #include "palette/style.h"
+#include "palette/custom_palette.h"
 #include "display/color_correct_lcd.h"
 #include "display/color_correct_usb.h"
 #include "display/frameblend.h"
@@ -35,12 +36,14 @@ LV_IMG_DECLARE(menu_display);
 LV_IMG_DECLARE(menu_controls);
 LV_IMG_DECLARE(menu_palette);
 LV_IMG_DECLARE(menu_palette_gbc);
+LV_IMG_DECLARE(menu_custom_palette);
 LV_IMG_DECLARE(menu_system);
 
 static void CreateMenuStatus(lv_obj_t *const pScreen);
 static void CreateMenuDisplay(lv_obj_t *const pScreen);
 static void CreateMenuControls(lv_obj_t *const pScreen);
 static void CreateMenuPalette(lv_obj_t *const pScreen);
+static void CreateMenuCustomPalette(void);
 static void CreateMenuColorTemp(lv_obj_t *const pScreen);
 static void CreateMenuSystem(lv_obj_t *const pScreen);
 static bool IsPaletteTabActive(void);
@@ -74,6 +77,7 @@ void OSD_Default_Init(lv_obj_t *const pScreen)
     CreateMenuDisplay(pScreen);
     CreateMenuControls(pScreen);
     CreateMenuPalette(pScreen);
+    CreateMenuCustomPalette();
     CreateMenuColorTemp(pScreen);
     CreateMenuSystem(pScreen);
 
@@ -395,7 +399,8 @@ static void CreateMenuPalette(lv_obj_t *const pScreen)
         [kPalette_Yellow]    = "YELLOW",         // Down + B
         [kPalette_Negative]  = "NEGATIVE",       // Right + B
         [kPalette_DMG1]      = "DMG1: GAMEBOY",  // Right + A + B
-        [kPalette_DMG2]      = "DMG2: GAMEBOY"   // Left + A + B
+        [kPalette_DMG2]      = "DMG2: GAMEBOY",  // Left + A + B
+        [kPalette_Custom]    = "CUSTOM",         // Edited in the custom palette tab
     };
 
     for (StyleID_t ID = 0; ID < kNumPalettes; ID++)
@@ -420,6 +425,30 @@ static void CreateMenuPalette(lv_obj_t *const pScreen)
     {
         ESP_LOGE(TAG, "%s widget init failed %d", Tab_Palette.Widget.Name, eResult);
         return;
+    }
+}
+
+// Custom palette editor: a single page drawn by custom_palette.c (no item list)
+static void CreateMenuCustomPalette(void)
+{
+    static MenuTab_t Tab_CustomPalette = {
+        .Widget = {
+            .Name = "MenuCustomPalette",
+            .fnDraw = CustomPal_Draw,
+            .fnOnButton = CustomPal_OnButton,
+            .fnOnTransition = CustomPal_OnTransition,
+        },
+        .pImageDesc = &menu_custom_palette,
+        .Menu = NULL,
+        .fnIsActive = IsPaletteTabActive,
+    };
+
+    Tab_CustomPalette.Accent = lv_color_make(0x92, 0x4E, 0xD7);
+
+    const OSD_Result_t eResult = MenuMgr_AddTab(kTabID_CustomPalette, &Tab_CustomPalette);
+    if (eResult != kOSD_Result_Ok)
+    {
+        ESP_LOGE(TAG, "%s widget init failed %d", Tab_CustomPalette.Widget.Name, eResult);
     }
 }
 

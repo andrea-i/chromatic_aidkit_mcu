@@ -23,6 +23,10 @@ static const char* NVS_KeyStr[kNumSettingKeys] = {
     [kSettingKey_PaletteStyleID]   = "plt-style-id",
     [kSettingKey_GBCColorTemp]     = "gbc-ctemp",
     [kSettingKey_ForceDMG]         = "force-dmg",
+    [kSettingKey_CustomPal0]       = "cpal-0",
+    [kSettingKey_CustomPal1]       = "cpal-1",
+    [kSettingKey_CustomPal2]       = "cpal-2",
+    [kSettingKey_CustomPal3]       = "cpal-3",
 };
 
 const SettingValue_t DefaultSettings[kNumSettingKeys] = {
@@ -73,6 +77,23 @@ const SettingValue_t DefaultSettings[kNumSettingKeys] = {
     [kSettingKey_ForceDMG] = {
         .eType = kSettingDataType_U8,
         .U8 = 0,
+    },
+    // Custom DMG palette (RGB555), grey ramp from lightest to darkest
+    [kSettingKey_CustomPal0] = {
+        .eType = kSettingDataType_U16,
+        .U16 = 0x7FFF,
+    },
+    [kSettingKey_CustomPal1] = {
+        .eType = kSettingDataType_U16,
+        .U16 = 0x5294,
+    },
+    [kSettingKey_CustomPal2] = {
+        .eType = kSettingDataType_U16,
+        .U16 = 0x294A,
+    },
+    [kSettingKey_CustomPal3] = {
+        .eType = kSettingDataType_U16,
+        .U16 = 0x0000,
     },
 };
 
@@ -133,6 +154,9 @@ OSD_Result_t Settings_Update(const SettingKey_t eKey, const uint32_t Value)
         case kSettingDataType_U8:
             esp_err = nvs_set_u8(_Handle, NVS_KeyStr[eKey], (uint8_t)(Value & 0xFF));
             break;
+        case kSettingDataType_U16:
+            esp_err = nvs_set_u16(_Handle, NVS_KeyStr[eKey], (uint16_t)(Value & 0xFFFF));
+            break;
         default:
             return kOSD_Result_Err_SettingInvalidWidth;
     }
@@ -181,6 +205,15 @@ OSD_Result_t Settings_Retrieve(const SettingKey_t eKey, uint32_t *const pValue)
             if (esp_err == ESP_OK)
             {
                 *pValue = (uint32_t)ReadValue;
+            }
+            break;
+        case kSettingDataType_U16:
+            uint16_t ReadValue16;
+            esp_err = nvs_get_u16(_Handle, NVS_KeyStr[eKey], &ReadValue16);
+
+            if (esp_err == ESP_OK)
+            {
+                *pValue = (uint32_t)ReadValue16;
             }
             break;
         default:
