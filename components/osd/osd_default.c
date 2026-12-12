@@ -18,6 +18,7 @@
 #include "display/low_batt_icon_ctl.h"
 #include "display/screen_transit_ctl.h"
 #include "system/silent.h"
+#include "system/force_dmg.h"
 #include "system/player_num.h"
 #include "system/serial_num.h"
 #include "system/savestate_menu.h"
@@ -523,6 +524,22 @@ static void CreateMenuSystem(lv_obj_t *const pScreen)
     if ((eResult = Tab_AddItem(pList, &PlayerNum, pScreen)) != kOSD_Result_Ok)
     {
         ESP_LOGE(TAG, "%s tab item init failed %d", PlayerNum.Widget.Name, eResult);
+        return;
+    }
+
+    // Takes effect at the next game start or emulation reset (FPGA patches the boot ROM)
+    static TabItem_t ForceDMGItem = {
+        .Widget = {
+            .Name = "FORCE DMG MODE",
+            .fnDraw = ForceDMG_Draw,
+            .fnOnButton = ForceDMG_OnButton,
+            .fnOnTransition = ForceDMG_OnTransition,
+        },
+    };
+
+    if ((eResult = Tab_AddItem(pList, &ForceDMGItem, pScreen)) != kOSD_Result_Ok)
+    {
+        ESP_LOGE(TAG, "%s tab item init failed %d", ForceDMGItem.Widget.Name, eResult);
         return;
     }
 

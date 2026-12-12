@@ -19,6 +19,7 @@
 #include "player_num.h"
 #include "screen_transit_ctl.h"
 #include "silent.h"
+#include "force_dmg.h"
 #include "style.h"
 
 #include <stddef.h>
@@ -130,8 +131,9 @@ void FPGA_TxTask(void *arg)
             const uint16_t IgnoreDiagonalInputs = (uint16_t)(DPadCtl_GetState() == kDPadCtlState_RejectDiag);
             const uint16_t EnableScreenTransitionFix  = (uint16_t)(ScreenTransitCtl_GetState() == kScreenTransitCtlState_On);
             const uint16_t LowBattIconControl = (uint16_t)(LowBattIconCtl_GetState());
+            const uint16_t ForceDMG = (uint16_t)(ForceDMG_GetState() == kForceDMGState_On); // FPGA system_control[15]
 
-            const uint16_t Payload = ( (frame_blending << 1) | (color_correct << 2) | ismuted | (playernum << 4) | (EnableScreenTransitionFix << 12) | (IgnoreDiagonalInputs << 11) | (LowBattIconControl << 13));
+            const uint16_t Payload = ( (frame_blending << 1) | (color_correct << 2) | ismuted | (playernum << 4) | (EnableScreenTransitionFix << 12) | (IgnoreDiagonalInputs << 11) | (LowBattIconControl << 13) | (ForceDMG << 15));
             const size_t Size = SetupTxBuffer(TxBuffer, kTxCmd_SysCtrl, sizeof(Payload), (void*)&Payload);
             (void) uart_write_bytes(UART_NUM_1, TxBuffer, Size);
         }

@@ -22,6 +22,7 @@ static const char* NVS_KeyStr[kNumSettingKeys] = {
     [kSettingKey_LowBattIconCtl]   = "lbi-ctl",
     [kSettingKey_PaletteStyleID]   = "plt-style-id",
     [kSettingKey_GBCColorTemp]     = "gbc-ctemp",
+    [kSettingKey_ForceDMG]         = "force-dmg",
 };
 
 const SettingValue_t DefaultSettings[kNumSettingKeys] = {
@@ -66,6 +67,10 @@ const SettingValue_t DefaultSettings[kNumSettingKeys] = {
         .U8 = 0,
     },
     [kSettingKey_GBCColorTemp] = {
+        .eType = kSettingDataType_U8,
+        .U8 = 0,
+    },
+    [kSettingKey_ForceDMG] = {
         .eType = kSettingDataType_U8,
         .U8 = 0,
     },

@@ -39,7 +39,7 @@ enum {
     kPaletteHotkeyEventMask = 0x3,
     kStatusExtendedPaletteHotkeyByteIndex = 2,
 
-    // byte 3 bits [1:0]: save state hotkey (1 = MENU+SELECT save, 2 = hold MENU+START load)
+    // byte 3 bits [1:0]: save state hotkey (1 = MENU+SELECT save, 2 = MENU+START load)
     kStatusExtendedSaveStateHotkeyByteIndex = 3,
     kSaveStateHotkeyEventMask = 0x3,
 };

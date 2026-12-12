@@ -16,6 +16,7 @@ idf_component_register(SRCS
                         "status/brightness.c"
                         "status/fw.c"
                         "system/silent.c"
+                        "system/force_dmg.c"
                         "system/serial_num.c"
                         "system/player_num.c"
                         "system/savestate_menu.c"

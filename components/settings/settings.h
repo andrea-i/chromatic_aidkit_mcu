@@ -14,6 +14,7 @@ typedef enum SettingKey {
     kSettingKey_LowBattIconCtl,
     kSettingKey_PaletteStyleID,
     kSettingKey_GBCColorTemp,
+    kSettingKey_ForceDMG,
     kNumSettingKeys,
 
     kSettingKey_FirstKey = kSettingKey_FrameBlend,

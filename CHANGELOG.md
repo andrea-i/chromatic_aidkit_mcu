@@ -6,7 +6,8 @@ The FPGA must be updated to v18.15 or newer for save states. A full flash
 "savestate" partition. Existing settings are kept.
 
 ### Added
-- Save state: SAVE STATE and LOAD STATE entries in the System tab (loading asks for confirmation since it also rewrites the cartridge save), hotkeys (MENU + SELECT to save, hold MENU + START to load) and their help pages in the Controls tab.
+- Save state: SAVE STATE and LOAD STATE entries in the System tab (loading asks for confirmation since it also rewrites the cartridge save), hotkeys (MENU + SELECT to save, MENU + START to load) and their help pages in the Controls tab.
+- FORCE DMG MODE toggle in the System tab: games start as on an original Game Boy, so dual-mode carts run in monochrome with the GB palettes (needs FPGA v18.15; applies at the next game start or reset).
 - One save state slot in internal flash, protected by CRC-32 and tied to the cartridge (a state from another game is refused with WRONG GAME).
 - Console commands `ss_save`, `ss_load`, `ss_info`, `ss_peek`, `ss_erase`.
 

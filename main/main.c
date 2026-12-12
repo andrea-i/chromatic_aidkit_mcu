@@ -35,6 +35,7 @@
 #include "serial_num.h"
 #include "settings.h"
 #include "silent.h"
+#include "force_dmg.h"
 #include "pwrmgr.h"
 #include "savestate.h"
 
@@ -156,6 +157,7 @@ static void register_update_callbacks(void)
     ScreenTransitCtl_RegisterOnUpdateCb(FPGA_Tx_SendSysCtl);
     DPadCtl_RegisterOnUpdateCb(FPGA_Tx_SendSysCtl);
     LowBattIconCtl_RegisterOnUpdateCb(FPGA_Tx_SendSysCtl);
+    ForceDMG_RegisterOnUpdateCb(FPGA_Tx_SendSysCtl);
     Button_RegisterOnButtonPokeCb(FPGA_Tx_PokeButtons);
     Style_RegisterOnUpdateCb(FPGA_Tx_WritePaletteStyle);
     GBCColorTemp_RegisterOnUpdateCb(FPGA_Tx_WriteColorTemp);
@@ -180,6 +182,7 @@ static void persist_storage_init(void)
         [kSettingKey_LowBattIconCtl]   = LowBattIconCtl_ApplySetting,
         [kSettingKey_PaletteStyleID]   = Style_ApplySetting,
         [kSettingKey_GBCColorTemp]     = GBCColorTemp_ApplySetting,
+        [kSettingKey_ForceDMG]         = ForceDMG_ApplySetting,
     };
 
     OSD_Result_t eResult;

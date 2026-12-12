@@ -55,7 +55,7 @@ static HKEntry_t gHotKeys[kNumHotKeys] = {
     },
     [kHKID_LoadState] = {
         .pName = "LOAD STATE",
-        .pDescr = "HOLD MENU + START (1 SEC)",
+        .pDescr = "MENU + START",
         .eFlashMode = kHKFlash_MenuStart,
     },
 };
