@@ -18,6 +18,7 @@
 #include "osd.h"
 #include "pwrmgr.h"
 #include "player_num.h"
+#include "savestate.h"
 #include "silent.h"
 #include "style.h"
 
@@ -37,6 +38,10 @@ enum {
     kPaletteHotkeyEvent_Down = 2,
     kPaletteHotkeyEventMask = 0x3,
     kStatusExtendedPaletteHotkeyByteIndex = 2,
+
+    // byte 3 bits [1:0]: save state hotkey (1 = MENU+SELECT save, 2 = hold MENU+START load)
+    kStatusExtendedSaveStateHotkeyByteIndex = 3,
+    kSaveStateHotkeyEventMask = 0x3,
 };
 
 typedef enum {
@@ -419,6 +424,15 @@ static void ProcessMessage(const RxMsg_t *const pMsg)
                 {
                     FPGA_Tx_Resume();
                     Style_CycleFromHotkey(false);
+                }
+            }
+
+            if ((pMsg->Len >= 4) && !OSD_IsVisible())
+            {
+                const uint8_t ssEvent = pMsg->Payload[kStatusExtendedSaveStateHotkeyByteIndex] & kSaveStateHotkeyEventMask;
+                if (ssEvent != 0)
+                {
+                    SaveState_OnHotkey(ssEvent);
                 }
             }
             break;

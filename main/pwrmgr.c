@@ -32,6 +32,8 @@ static StaticTimer_t IdleTimerBuffer;
 static LowPowerMode_t LPM_Status;
 static SemaphoreHandle_t xSemaphore;
 static StaticSemaphore_t xMutexBuffer;
+static volatile int32_t SleepInhibitCount = 0;
+static portMUX_TYPE SleepInhibitLock = portMUX_INITIALIZER_UNLOCKED;
 
 // The UART receive line is selected so the MCU wakes up any time the FPGA sends a message
 static const gpio_config_t WakeUpPin = {
@@ -126,8 +128,32 @@ void PwrMgr_IdleTimerPet(void)
 
 static void IdleTimerCB( TimerHandle_t xTimer )
 {
-    (void)xTimer;
+    if (SleepInhibitCount > 0)
+    {
+        // e.g. a save state transfer is in progress: check again later
+        (void) xTimerReset(xTimer, 0);
+        return;
+    }
     PwrMgr_TriggerLightSleep();
+}
+
+void PwrMgr_InhibitSleep(bool Inhibit)
+{
+    taskENTER_CRITICAL(&SleepInhibitLock);
+    if (Inhibit)
+    {
+        SleepInhibitCount++;
+    }
+    else if (SleepInhibitCount > 0)
+    {
+        SleepInhibitCount--;
+    }
+    taskEXIT_CRITICAL(&SleepInhibitLock);
+
+    if (!Inhibit)
+    {
+        PwrMgr_IdleTimerPet();
+    }
 }
 
 void PwrMgr_SetLPM(const bool Active)

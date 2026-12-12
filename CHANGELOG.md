@@ -1,3 +1,15 @@
+## v0.14.0
+
+### Note
+The FPGA must be updated to v18.15 or newer for save states. A full flash
+(`idf.py flash`) is required once, because the partition table gains a
+"savestate" partition. Existing settings are kept.
+
+### Added
+- Save state: SAVE STATE and LOAD STATE entries in the System tab (loading asks for confirmation since it also rewrites the cartridge save), hotkeys (MENU + SELECT to save, hold MENU + START to load) and their help pages in the Controls tab.
+- One save state slot in internal flash, protected by CRC-32 and tied to the cartridge (a state from another game is refused with WRONG GAME).
+- Console commands `ss_save`, `ss_load`, `ss_info`, `ss_peek`, `ss_erase`.
+
 ## v0.13.8
 
 ### Changed

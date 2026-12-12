@@ -18,6 +18,7 @@ idf_component_register(SRCS
                         "system/silent.c"
                         "system/serial_num.c"
                         "system/player_num.c"
+                        "system/savestate_menu.c"
                     INCLUDE_DIRS
                         "."
                         "controls/"
@@ -26,4 +27,4 @@ idf_component_register(SRCS
                         "display/"
                         "system/"
                     REQUIRES battery common dlist menu_mgr
-                    PRIV_REQUIRES esp_app_format settings console efuse)
+                    PRIV_REQUIRES esp_app_format settings console efuse savestate esp_timer)

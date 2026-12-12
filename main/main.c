@@ -36,6 +36,7 @@
 #include "settings.h"
 #include "silent.h"
 #include "pwrmgr.h"
+#include "savestate.h"
 
 enum {
     kLVGL_TickPeriod_us = 1000u, // 1 millisecond
@@ -233,6 +234,9 @@ void app_main(void)
     persist_storage_init();
     Mutex_Init();
 
+    // Save state: SPI link to the FPGA + flash slot (task waits for requests)
+    SaveState_Init(PwrMgr_InhibitSleep);
+
     // Set up the system management UART to/from the FPGA
     ESP_LOGI(TAG, "Initialize FPGA UART");
     const uart_config_t uart_config = {
@@ -348,6 +352,7 @@ void app_main(void)
 
     ESP_ERROR_CHECK(esp_console_new_repl_uart(&ReplHWConfig, &ReplConfig, &pRepl));
     esp_console_register_help_command();
+    SaveState_RegisterCommands();
     // All commands must be registered prior to starting the REPL
     ESP_ERROR_CHECK(esp_console_start_repl(pRepl));
 

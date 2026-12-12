@@ -20,6 +20,7 @@
 #include "system/silent.h"
 #include "system/player_num.h"
 #include "system/serial_num.h"
+#include "system/savestate_menu.h"
 #include "osd.h"
 #include "osd_shared.h"
 #include "esp_log.h"
@@ -320,6 +321,34 @@ static void CreateMenuControls(lv_obj_t *const pScreen)
         return;
     }
 
+    static TabItem_t HotKeysSaveState = {
+        .Widget = {
+            .Name = "HK: SAVE STATE",
+            .fnDraw = HotKeys_DrawSaveState,
+            .fnOnTransition = HotKeys_OnTransition,
+        },
+    };
+
+    if ((eResult = Tab_AddItem(pList, &HotKeysSaveState, pScreen)) != kOSD_Result_Ok)
+    {
+        ESP_LOGE(TAG, "%s tab item init failed %d", HotKeysSaveState.Widget.Name, eResult);
+        return;
+    }
+
+    static TabItem_t HotKeysLoadState = {
+        .Widget = {
+            .Name = "HK: LOAD STATE",
+            .fnDraw = HotKeys_DrawLoadState,
+            .fnOnTransition = HotKeys_OnTransition,
+        },
+    };
+
+    if ((eResult = Tab_AddItem(pList, &HotKeysLoadState, pScreen)) != kOSD_Result_Ok)
+    {
+        ESP_LOGE(TAG, "%s tab item init failed %d", HotKeysLoadState.Widget.Name, eResult);
+        return;
+    }
+
     if ((eResult = MenuMgr_AddTab(kTabID_Controls, &Tab_Controls)) != kOSD_Result_Ok)
     {
         ESP_LOGE(TAG, "%s widget init failed %d", Tab_Controls.Widget.Name, eResult);
@@ -494,6 +523,36 @@ static void CreateMenuSystem(lv_obj_t *const pScreen)
     if ((eResult = Tab_AddItem(pList, &PlayerNum, pScreen)) != kOSD_Result_Ok)
     {
         ESP_LOGE(TAG, "%s tab item init failed %d", PlayerNum.Widget.Name, eResult);
+        return;
+    }
+
+    static TabItem_t SaveStateItem = {
+        .Widget = {
+            .Name = "SAVE STATE",
+            .fnDraw = SaveStateMenu_DrawSave,
+            .fnOnButton = SaveStateMenu_OnButtonSave,
+            .fnOnTransition = SaveStateMenu_OnTransition,
+        },
+    };
+
+    if ((eResult = Tab_AddItem(pList, &SaveStateItem, pScreen)) != kOSD_Result_Ok)
+    {
+        ESP_LOGE(TAG, "%s tab item init failed %d", SaveStateItem.Widget.Name, eResult);
+        return;
+    }
+
+    static TabItem_t LoadStateItem = {
+        .Widget = {
+            .Name = "LOAD STATE",
+            .fnDraw = SaveStateMenu_DrawLoad,
+            .fnOnButton = SaveStateMenu_OnButtonLoad,
+            .fnOnTransition = SaveStateMenu_OnTransition,
+        },
+    };
+
+    if ((eResult = Tab_AddItem(pList, &LoadStateItem, pScreen)) != kOSD_Result_Ok)
+    {
+        ESP_LOGE(TAG, "%s tab item init failed %d", LoadStateItem.Widget.Name, eResult);
         return;
     }
 

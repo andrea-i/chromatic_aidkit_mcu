@@ -13,6 +13,8 @@ typedef enum HKID {
     kHKID_Brightness,
     kHKID_ColorTemp,
     kHKID_ResetEmuCore,
+    kHKID_SaveState,
+    kHKID_LoadState,
     kNumHotKeys
 } HKID_t;
 
@@ -20,6 +22,8 @@ typedef enum HKFlashMode {
     kHKFlash_DPadLR,
     kHKFlash_DPadUD,
     kHKFlash_ResetButtons,
+    kHKFlash_MenuSelect,
+    kHKFlash_MenuStart,
 } HKFlashMode_t;
 
 typedef struct HKEntry {
@@ -43,7 +47,17 @@ static HKEntry_t gHotKeys[kNumHotKeys] = {
         .pName = "RESET EMULATION",
         .pDescr = "MENU + B + A + START + SELECT",
         .eFlashMode = kHKFlash_ResetButtons,
-    }
+    },
+    [kHKID_SaveState] = {
+        .pName = "SAVE STATE",
+        .pDescr = "MENU + SELECT",
+        .eFlashMode = kHKFlash_MenuSelect,
+    },
+    [kHKID_LoadState] = {
+        .pName = "LOAD STATE",
+        .pDescr = "HOLD MENU + START (1 SEC)",
+        .eFlashMode = kHKFlash_MenuStart,
+    },
 };
 
 static const HKEntry_t gPaletteHotKeyEntry = {
@@ -305,6 +319,16 @@ OSD_Result_t HotKeys_DrawColorTemp(void* arg)
 OSD_Result_t HotKeys_DrawResetEmulation(void* arg)
 {
     return HotKeys_DrawForID(arg, kHKID_ResetEmuCore);
+}
+
+OSD_Result_t HotKeys_DrawSaveState(void* arg)
+{
+    return HotKeys_DrawForID(arg, kHKID_SaveState);
+}
+
+OSD_Result_t HotKeys_DrawLoadState(void* arg)
+{
+    return HotKeys_DrawForID(arg, kHKID_LoadState);
 }
 
 static OSD_Result_t HotKeys_DrawForID(void* arg, HKID_t eID)
@@ -571,6 +595,16 @@ static void HotKeys_DrawFlashSegments(lv_obj_t *pScreen, HKFlashMode_t eFlashMod
             drawSeg[kHKFlashSeg_Select0] = true;
             drawSeg[kHKFlashSeg_Select1] = true;
             drawSeg[kHKFlashSeg_Select2] = true;
+            break;
+        case kHKFlash_MenuSelect:
+            drawSeg[kHKFlashSeg_Select0] = true;
+            drawSeg[kHKFlashSeg_Select1] = true;
+            drawSeg[kHKFlashSeg_Select2] = true;
+            break;
+        case kHKFlash_MenuStart:
+            drawSeg[kHKFlashSeg_Start0] = true;
+            drawSeg[kHKFlashSeg_Start1] = true;
+            drawSeg[kHKFlashSeg_Start2] = true;
             break;
         default:
             break;
