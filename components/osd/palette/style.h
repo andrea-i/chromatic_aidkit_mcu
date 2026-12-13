@@ -34,6 +34,7 @@ void Style_Update(const StyleID_t NewID);
 OSD_Result_t Style_OnButton(const Button_t Button, const ButtonState_t State, void* arg);
 OSD_Result_t Style_OnTransition(void* arg);
 StyleID_t Style_GetCurrID(void);
+StyleID_t Style_GetSavedID(void);
 OSD_Result_t Style_ApplySetting(const SettingValue_t* pValue);
 void Style_RegisterOnUpdateCb(fnOnUpdateCb_t fnOnUpdate);
 void Style_SetGBCMode(const bool GBCMode);

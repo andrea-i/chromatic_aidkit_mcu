@@ -48,6 +48,7 @@ static void CreateMenuColorTemp(lv_obj_t *const pScreen);
 static void CreateMenuSystem(lv_obj_t *const pScreen);
 static bool IsPaletteTabActive(void);
 static bool IsColorTempTabActive(void);
+static bool IsCustomPaletteTabActive(void);
 
 void OSD_Default_Init(lv_obj_t *const pScreen)
 {
@@ -140,6 +141,36 @@ static void CreateMenuStatus(lv_obj_t *const pScreen)
     if ((eResult = Tab_AddItem(pList, &SilentMode, pScreen)) != kOSD_Result_Ok)
     {
         ESP_LOGE(TAG, "%s tab item init failed %d", SilentMode.Widget.Name, eResult);
+        return;
+    }
+
+    static TabItem_t SaveStateItem = {
+        .Widget = {
+            .Name = "SAVE STATE",
+            .fnDraw = SaveStateMenu_DrawSave,
+            .fnOnButton = SaveStateMenu_OnButtonSave,
+            .fnOnTransition = SaveStateMenu_OnTransition,
+        },
+    };
+
+    if ((eResult = Tab_AddItem(pList, &SaveStateItem, pScreen)) != kOSD_Result_Ok)
+    {
+        ESP_LOGE(TAG, "%s tab item init failed %d", SaveStateItem.Widget.Name, eResult);
+        return;
+    }
+
+    static TabItem_t LoadStateItem = {
+        .Widget = {
+            .Name = "LOAD STATE",
+            .fnDraw = SaveStateMenu_DrawLoad,
+            .fnOnButton = SaveStateMenu_OnButtonLoad,
+            .fnOnTransition = SaveStateMenu_OnTransition,
+        },
+    };
+
+    if ((eResult = Tab_AddItem(pList, &LoadStateItem, pScreen)) != kOSD_Result_Ok)
+    {
+        ESP_LOGE(TAG, "%s tab item init failed %d", LoadStateItem.Widget.Name, eResult);
         return;
     }
 
@@ -428,7 +459,8 @@ static void CreateMenuPalette(lv_obj_t *const pScreen)
     }
 }
 
-// Custom palette editor: a single page drawn by custom_palette.c (no item list)
+// Custom palette editor: a single page drawn by custom_palette.c (no item list).
+// Shown only once CUSTOM is the saved palette (A in the Palette tab); otherwise Palette goes straight to System.
 static void CreateMenuCustomPalette(void)
 {
     static MenuTab_t Tab_CustomPalette = {
@@ -440,7 +472,7 @@ static void CreateMenuCustomPalette(void)
         },
         .pImageDesc = &menu_custom_palette,
         .Menu = NULL,
-        .fnIsActive = IsPaletteTabActive,
+        .fnIsActive = IsCustomPaletteTabActive,
     };
 
     Tab_CustomPalette.Accent = lv_color_make(0x92, 0x4E, 0xD7);
@@ -499,6 +531,12 @@ static void CreateMenuColorTemp(lv_obj_t *const pScreen)
 static bool IsPaletteTabActive(void)
 {
     return !Style_IsGBCMode();
+}
+
+// Only reachable (next to the Palette tab) once CUSTOM is the saved palette
+static bool IsCustomPaletteTabActive(void)
+{
+    return !Style_IsGBCMode() && (Style_GetSavedID() == kPalette_Custom);
 }
 
 static bool IsColorTempTabActive(void)
@@ -569,36 +607,6 @@ static void CreateMenuSystem(lv_obj_t *const pScreen)
     if ((eResult = Tab_AddItem(pList, &ForceDMGItem, pScreen)) != kOSD_Result_Ok)
     {
         ESP_LOGE(TAG, "%s tab item init failed %d", ForceDMGItem.Widget.Name, eResult);
-        return;
-    }
-
-    static TabItem_t SaveStateItem = {
-        .Widget = {
-            .Name = "SAVE STATE",
-            .fnDraw = SaveStateMenu_DrawSave,
-            .fnOnButton = SaveStateMenu_OnButtonSave,
-            .fnOnTransition = SaveStateMenu_OnTransition,
-        },
-    };
-
-    if ((eResult = Tab_AddItem(pList, &SaveStateItem, pScreen)) != kOSD_Result_Ok)
-    {
-        ESP_LOGE(TAG, "%s tab item init failed %d", SaveStateItem.Widget.Name, eResult);
-        return;
-    }
-
-    static TabItem_t LoadStateItem = {
-        .Widget = {
-            .Name = "LOAD STATE",
-            .fnDraw = SaveStateMenu_DrawLoad,
-            .fnOnButton = SaveStateMenu_OnButtonLoad,
-            .fnOnTransition = SaveStateMenu_OnTransition,
-        },
-    };
-
-    if ((eResult = Tab_AddItem(pList, &LoadStateItem, pScreen)) != kOSD_Result_Ok)
-    {
-        ESP_LOGE(TAG, "%s tab item init failed %d", LoadStateItem.Widget.Name, eResult);
         return;
     }
 

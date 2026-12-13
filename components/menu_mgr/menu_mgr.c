@@ -82,6 +82,13 @@ static OSD_Result_t MenuMgr_Draw(void* arg)
 
     lv_obj_t *const pScreen = (lv_obj_t*)arg;
 
+    // The remembered tab may have become inactive while the menu was closed
+    // (e.g. the custom palette tab after the palette hotkey changed the palette)
+    if (!MenuMgr_IsTabActive(_Ctx.eCurTab))
+    {
+        MenuMgr_PrevTab();
+    }
+
     const TabID_t eID = _Ctx.eCurTab;
 
     if ((unsigned)eID >= kNumTabIDs)

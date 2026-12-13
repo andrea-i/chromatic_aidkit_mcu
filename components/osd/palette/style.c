@@ -225,6 +225,11 @@ StyleID_t Style_GetCurrID(void)
     return _Ctx.CurrStyleID;
 }
 
+StyleID_t Style_GetSavedID(void)
+{
+    return _Ctx.SavedStyleID;
+}
+
 OSD_Result_t Style_ApplySetting(const SettingValue_t* pValue)
 {
     if (pValue == NULL)
