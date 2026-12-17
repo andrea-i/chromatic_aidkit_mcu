@@ -65,6 +65,7 @@ OSD_Result_t Tab_OnButton(const Button_t Button, const ButtonState_t State, void
     {
         case kButton_A:
         case kButton_B:
+        case kButton_Select:
         case kButton_Down:
         case kButton_Up:
             if (State == kButtonState_Pressed)

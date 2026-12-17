@@ -1,3 +1,14 @@
+## v0.15.0
+
+### Note
+A full flash (`idf.py flash`) is required once: the "savestate" partition grows
+to 768 KB. Settings and an existing save state (it becomes slot 1) are kept.
+
+### Changed
+- Three save state slots. Press SELECT on the SAVE STATE / LOAD STATE pages to choose the slot; save, load and the hotkeys use it. A new cartridge starts on its most recently saved slot, else an empty one, else the least recently saved. Saving over another game's state asks for a second A press.
+- The save state pages show the slot and title (`SLOT 2: TETRIS`).
+- `ss_info` lists every slot; `ss_erase <n|all>`.
+
 ## v0.14.0
 
 ### Note

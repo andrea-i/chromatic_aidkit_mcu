@@ -27,8 +27,9 @@ typedef struct SaveStateMenu {
     lv_obj_t *pLine1Obj;        // white: action / result
     lv_obj_t *pLine2Obj;        // grey: slot / hint
     char Line1[48];
-    char Line2[48];
+    char Line2[64];
     bool ConfirmLoad;           // first A press on LOAD STATE seen
+    bool ConfirmSave;           // first A press on SAVE STATE seen (it replaces another game)
     int64_t ConfirmTime_us;
     bool ShowResult;            // show the result of a request started from this page
 } SaveStateMenu_t;
@@ -76,17 +77,19 @@ static OSD_Result_t Draw(void *arg, Item_t eItem)
     lv_obj_t *const pScreen = (lv_obj_t *const) arg;
     EnsureObjects(pScreen);
 
+    SaveState_RefreshCart();
     SaveStateSlotInfo_t Slot;
     SaveState_GetSlotInfo(&Slot);
     const SaveStateResult_t eResult = SaveState_GetLastResult();
 
-    if (_Ctx.ConfirmLoad && (esp_timer_get_time() - _Ctx.ConfirmTime_us) > kConfirmTimeout_us)
+    if ((esp_timer_get_time() - _Ctx.ConfirmTime_us) > kConfirmTimeout_us)
     {
         _Ctx.ConfirmLoad = false;
+        _Ctx.ConfirmSave = false;
     }
 
     const char *pLine1;
-    char Line2[48];
+    char Line2[64];
 
     if (SaveState_IsBusy() || (_Ctx.ShowResult && eResult != kSSResult_None))
     {
@@ -94,28 +97,34 @@ static OSD_Result_t Draw(void *arg, Item_t eItem)
     }
     else if (eItem == kItem_Save)
     {
-        pLine1 = "A: SAVE";
+        pLine1 = _Ctx.ConfirmSave ? "A AGAIN TO SAVE" : "A: SAVE";
+    }
+    else if (Slot.Empty || Slot.Slot < 0)
+    {
+        pLine1 = "NO STATE";
     }
     else if (!Slot.Valid)
     {
-        pLine1 = "NO STATE";
+        pLine1 = "OTHER GAME";
     }
     else
     {
         pLine1 = _Ctx.ConfirmLoad ? "A AGAIN TO LOAD" : "A: LOAD";
     }
 
-    if (eItem == kItem_Load && _Ctx.ConfirmLoad && !SaveState_IsBusy())
+    const char *pTitle = Slot.Title[0] ? Slot.Title : "(NO TITLE)";
+    if (Slot.Slot < 0)
     {
-        snprintf(Line2, sizeof(Line2), "REPLACES CART SAVE");
+        snprintf(Line2, sizeof(Line2), "NO SLOTS");
     }
-    else if (Slot.Valid)
+    else if (eItem == kItem_Load && _Ctx.ConfirmLoad && !SaveState_IsBusy())
     {
-        snprintf(Line2, sizeof(Line2), "%s", Slot.Title[0] ? Slot.Title : "(NO TITLE)");
+        snprintf(Line2, sizeof(Line2), "SLOT %d\nREPLACES CART SAVE", Slot.Slot + 1);
     }
     else
     {
-        snprintf(Line2, sizeof(Line2), "SLOT EMPTY");
+        snprintf(Line2, sizeof(Line2), "SLOT %d: %s\n\nSELECT BUTTON\nCHANGE SLOT", Slot.Slot + 1,
+                 Slot.Empty ? "EMPTY" : pTitle);
     }
 
     SetText(_Ctx.pLine1Obj, _Ctx.Line1, sizeof(_Ctx.Line1), pLine1);
@@ -142,9 +151,38 @@ OSD_Result_t SaveStateMenu_DrawLoad(void *arg)
 OSD_Result_t SaveStateMenu_OnButtonSave(const Button_t Button, const ButtonState_t State, void *arg)
 {
     (void)arg;
-    if (Button == kButton_A && State == kButtonState_Pressed && !SaveState_IsBusy())
+    if (State != kButtonState_Pressed || SaveState_IsBusy())
     {
-        _Ctx.ShowResult = SaveState_RequestSave();
+        return kOSD_Result_Ok;
+    }
+
+    SaveStateSlotInfo_t Slot;
+    SaveState_GetSlotInfo(&Slot);
+
+    if (Button == kButton_Select)
+    {
+        SaveState_SelectNextSlot();
+        _Ctx.ConfirmSave = false;
+        _Ctx.ShowResult = false;
+    }
+    else if (Button == kButton_A)
+    {
+        if (Slot.OtherGame && !_Ctx.ConfirmSave)
+        {
+            // the slot holds another game: ask before replacing it
+            _Ctx.ConfirmSave = true;
+            _Ctx.ConfirmTime_us = esp_timer_get_time();
+            _Ctx.ShowResult = false;
+        }
+        else
+        {
+            _Ctx.ConfirmSave = false;
+            _Ctx.ShowResult = SaveState_RequestSave();
+        }
+    }
+    else if (Button == kButton_B)
+    {
+        _Ctx.ConfirmSave = false;
     }
     return kOSD_Result_Ok;
 }
@@ -160,7 +198,13 @@ OSD_Result_t SaveStateMenu_OnButtonLoad(const Button_t Button, const ButtonState
     SaveStateSlotInfo_t Slot;
     SaveState_GetSlotInfo(&Slot);
 
-    if (Button == kButton_A && Slot.Valid)
+    if (Button == kButton_Select)
+    {
+        SaveState_SelectNextSlot();
+        _Ctx.ConfirmLoad = false;
+        _Ctx.ShowResult = false;
+    }
+    else if (Button == kButton_A && Slot.Valid)
     {
         if (!_Ctx.ConfirmLoad)
         {
@@ -200,6 +244,7 @@ OSD_Result_t SaveStateMenu_OnTransition(void *arg)
     }
 
     _Ctx.ConfirmLoad = false;
+    _Ctx.ConfirmSave = false;
     _Ctx.ShowResult = false;
     return kOSD_Result_Ok;
 }

@@ -92,7 +92,7 @@ void Button_ResetAll(void)
 
 ButtonState_t Button_GetState(const Button_t b)
 {
-    if (((unsigned)b >= kNumButtons) || (b == kButton_Select))
+    if ((unsigned)b >= kNumButtons)
     {
         return kButtonState_None;
     }

@@ -142,6 +142,7 @@ static OSD_Result_t MenuMgr_OnButton(const Button_t Button, const ButtonState_t 
         // Fall-through
         case kButton_B:
         case kButton_A:
+        case kButton_Select:
         case kButton_Down:
         case kButton_Up:
             if (pTab->Widget.fnOnButton != NULL)
